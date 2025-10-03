@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
 
 import { marked } from 'marked'
-import DOMPurify from 'dompurify';
+import DOMPurify from 'dompurify'
+import { v4 as uuidv4 } from 'uuid'
+import { Toaster, toast } from 'sonner'
 
 import './index.css'
-import { ShadowMarkdown } from './components/ShadowMarkdown';
+import { ShadowMarkdown } from './components/ShadowMarkdown'
+import { Divisor } from './components/Divisor'
 
 const str = `
 - teste
@@ -72,10 +75,20 @@ const str = `
 
 // marked.use({ renderer })
 
+interface Doc {
+  id: string
+  title: string
+  text: string
+}
+
 export const App = () => {
+  const [id, setId] = useState('')
+  const [title, setTitle] = useState('')
   const [text, setText] = useState(str)
   const [parsed, setParsed] = useState('')
-  
+  const [docs, setDocs] = useState<Doc[]>([])
+  const [showDocs, setShowDocs] = useState(true)
+
   const updateParsed = useCallback(async () => {
     const _parsed = await marked.parse(text)
     const purified = DOMPurify.sanitize(_parsed)
@@ -83,23 +96,122 @@ export const App = () => {
     setParsed(purified)
   }, [text])
 
+  const handleNew = () => {
+    setId(uuidv4())
+    setTitle('')
+    setText('')
+  }
+
+  const handleSave = () => {
+    const body = {
+      id,
+      title,
+      text,
+    }
+
+    const docs = localStorage.getItem('@mkdown-1.0.0:docs')
+
+    if (docs) {
+      let docsArray = JSON.parse(docs) as Doc[]
+
+      const docExists = docsArray.find((doc: Doc) => doc.id === body.id)
+
+      if (docExists) {
+        docsArray = docsArray.map((doc: Doc) => doc.id === body.id ? body : doc)
+      } else {
+        docsArray.push(body)
+        setId(body.id)
+      }
+
+      localStorage.setItem('@mkdown-1.0.0:docs', JSON.stringify(docsArray))
+    } else {
+      localStorage.setItem('@mkdown-1.0.0:docs', JSON.stringify([body]))
+      setId(body.id)
+    }
+
+    handleLoadDocs()
+
+    toast.success('Documento salvo com sucesso')
+  }
+
+  const handleShowDocs = () => {
+    setShowDocs(oldShowDocs => !oldShowDocs)
+  }
+
+  const handleLoadDocs = () => {
+    const docs = localStorage.getItem('@mkdown-1.0.0:docs')
+
+    if (docs) {
+      const docsArray = JSON.parse(docs) as Doc[]
+      
+      setDocs(docsArray)
+    }
+  }
+
+  const handleLoadDoc = ({ id, title, text }: Doc) => {
+    setId(id)
+    setTitle(title)
+    setText(text)
+
+    handleShowDocs()
+  }
+
   useEffect(() => {
     updateParsed()
   }, [text, updateParsed])
 
+  useEffect(() => {
+    handleLoadDocs()
+  }, [])
+
   return (
     <div className="flex p-10 w-screen h-screen bg-white dark:bg-black">
+      <Toaster richColors position="top-right" expand={true} />
       <div className="flex w-full gap-10">
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="border-2 border-violet-500 rounded flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
-        />
-        {/* <div className="flex-1 overflow-x-hidden overflow-y-auto text-black dark:text-white">
-          <div dangerouslySetInnerHTML={{ __html: parsed }} />
-        </div> */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto">
-          <ShadowMarkdown html={parsed} />
+        <div className="flex flex-col gap-4 flex-1">
+          <div className="flex gap-4 justify-between">
+          <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleShowDocs}>
+              Documentos
+            </button>
+            <div className="flex gap-4">
+              <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleNew}>
+                Novo
+              </button>
+              <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleSave}>
+                Salvar
+              </button>
+            </div>
+          </div>
+          {showDocs && (
+            <div className="flex flex-col gap-4">
+              {docs.map((doc) => (
+                <button className="bg-zinc-950 hover:bg-violet-500 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={() => handleLoadDoc({ id: doc.id, title: doc.title, text: doc.text })}>
+                  {doc.title}
+                </button>
+              ))}
+            </div>
+          )}
+          <label htmlFor="title" className="text-black dark:text-white">Título</label>
+          <input
+            id="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="border-2 border-violet-500 rounded text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
+          />
+          <label htmlFor="text" className="text-black dark:text-white">Conteúdo</label>
+          <textarea
+            id="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="border-2 border-violet-500 rounded flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
+          />
+        </div>
+        <Divisor />
+        <div className="flex flex-col gap-4 flex-1">
+          <h1 className="text-2xl font-bold text-black dark:text-white">Pré-visualização</h1>
+          <div className="border-y-2 border-violet-500 h-full overflow-x-hidden overflow-y-auto">
+            <ShadowMarkdown html={parsed} />
+          </div>
         </div>
       </div>
     </div>
