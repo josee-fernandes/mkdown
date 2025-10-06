@@ -39,7 +39,7 @@ export const DocumentList: React.FC<IDocumentListProps> = ({ onSelectedDoc, onCl
 
   return (
     <Overlay>
-      <div className="z-20 dark:bg-zinc-950 dark:border-zinc-800 border py-4 px-8 rounded-lg max-w-lg w-[90%]">
+      <div className="z-20 dark:bg-zinc-950 dark:border-zinc-800 border p-8 rounded-lg max-w-lg max-h-96 h-full w-[90%]">
         <header className="flex justify-between">
           <h3 className="dark:text-white text-lg font-bold">Documentos</h3>
           <div>
@@ -51,7 +51,7 @@ export const DocumentList: React.FC<IDocumentListProps> = ({ onSelectedDoc, onCl
           </div>
         </header>
         <div className="mt-4">
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 overflow-y-auto">
           {documents.map((document) => (
               <li
                 key={document.id}
