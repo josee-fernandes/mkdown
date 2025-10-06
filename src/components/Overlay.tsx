@@ -1,6 +1,6 @@
 interface IOverlayProps {
   children: React.ReactNode
-  onClick: () => void
+  onClick?: () => void
 }
 
 export const Overlay: React.FC<IOverlayProps> = ({ children, onClick }) => {

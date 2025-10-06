@@ -3,14 +3,17 @@ import { useState, useEffect, useCallback } from 'react'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { v4 as uuidv4 } from 'uuid'
-import { Toaster, toast } from 'sonner'
 
-import './index.css'
+import { Toaster, toast } from 'sonner'
+import { Book, Plus, Save } from 'lucide-react'
+
 import { ShadowMarkdown } from './components/ShadowMarkdown'
 import { Divisor } from './components/Divisor'
 import { DocumentList } from './components/Document/List'
 
-export const App = () => {
+import './index.css'
+
+export const App: React.FC = () => {
   const [id, setId] = useState('')
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
@@ -64,6 +67,10 @@ export const App = () => {
     setShowDocs(oldShowDocs => !oldShowDocs)
   }
 
+  const handleCloseDocumentList = () => {
+    setShowDocs(false)
+  }
+
   const handleSelectedDoc = (document: IDocument) => {
     setId(document.id)
     setTitle(document.title)
@@ -79,41 +86,53 @@ export const App = () => {
   return (
     <div className="relative flex p-10 w-screen h-screen bg-white dark:bg-black">
       <Toaster richColors position="top-right" expand={true} />
-      {showDocs && <DocumentList onSelectedDoc={handleSelectedDoc} onClose={handleShowDocs} />}
+      {showDocs && <DocumentList onSelectedDoc={handleSelectedDoc} onClose={handleCloseDocumentList} />}
       <div className="flex w-full gap-10">
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex gap-4 justify-between">
-          <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleShowDocs}>
-              Documentos
+          <button
+            className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg cursor-pointer transition-all flex items-center gap-1 font-semibold"
+            onClick={handleShowDocs}
+          >
+            <Book className="size-4" />
+            Lista de Documentos
+          </button>
+          <div className="flex gap-4">
+            <button
+              className="border-2 border-indigo-500 hover:border-indigo-600 text-indigo-500 hover:text-indigo-600 px-4 py-2 rounded-lg cursor-pointer transition-all flex items-center gap-1 font-semibold"
+              onClick={handleNew}
+            >
+              <Plus className="size-4" />
+              Novo Documento
             </button>
-            <div className="flex gap-4">
-              <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleNew}>
-                Novo
-              </button>
-              <button className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={handleSave}>
-                Salvar
-              </button>
-            </div>
+            <button
+              className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg cursor-pointer transition-all flex items-center gap-1 font-semibold"
+              onClick={handleSave}
+            >
+              <Save className="size-4" />
+              Salvar
+            </button>
+          </div>
           </div>
           <label htmlFor="title" className="text-black dark:text-white">Título</label>
           <input
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="border-2 border-violet-500 rounded text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
+            className="border-2 border-indigo-500 rounded-lg text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
           />
           <label htmlFor="text" className="text-black dark:text-white">Conteúdo</label>
           <textarea
             id="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="border-2 border-violet-500 rounded flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
+            className="border-2 border-indigo-500 rounded-lg flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
           />
         </div>
-        <Divisor />
+        <Divisor orientation="vertical" />
         <div className="flex flex-col gap-4 flex-1">
           <h1 className="text-2xl font-bold text-black dark:text-white">Pré-visualização</h1>
-          <div className="border-y-2 border-violet-500 h-full overflow-x-hidden overflow-y-auto">
+          <div className="border-y-2 border-indigo-500 h-full overflow-x-hidden overflow-y-auto">
             <ShadowMarkdown html={parsed} />
           </div>
         </div>
@@ -121,3 +140,5 @@ export const App = () => {
     </div>
   )
 }
+
+App.displayName = 'App'

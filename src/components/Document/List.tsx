@@ -38,8 +38,8 @@ export const DocumentList: React.FC<IDocumentListProps> = ({ onSelectedDoc, onCl
   
 
   return (
-    <Overlay onClick={handleCloseDocs}>
-      <div className="z-10 dark:bg-zinc-950 dark:border-zinc-800 border py-4 px-8 rounded-lg max-w-lg w-[90%]">
+    <Overlay>
+      <div className="z-20 dark:bg-zinc-950 dark:border-zinc-800 border py-4 px-8 rounded-lg max-w-lg w-[90%]">
         <header className="flex justify-between">
           <h3 className="dark:text-white text-lg font-bold">Documentos</h3>
           <div>
@@ -56,7 +56,7 @@ export const DocumentList: React.FC<IDocumentListProps> = ({ onSelectedDoc, onCl
               <li
                 key={document.id}
                 role="button"
-                className="bg-zinc-900 hover:bg-violet-500 text-white px-4 py-2 rounded cursor-pointer transition-all"
+                className="bg-zinc-900 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg cursor-pointer transition-all"
                 onClick={() => handleSelectedDocument(document)}
               >
                 {document.title}
