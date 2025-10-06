@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
@@ -7,6 +7,8 @@ import { v4 as uuidv4 } from 'uuid'
 import { Toaster, toast } from 'sonner'
 import { Book, Plus, Save } from 'lucide-react'
 
+import { useMediaQuery } from './hooks/use-media-query'
+
 import { ShadowMarkdown } from './components/ShadowMarkdown'
 import { Divisor } from './components/Divisor'
 import { DocumentList } from './components/Document/List'
@@ -14,11 +16,14 @@ import { DocumentList } from './components/Document/List'
 import './index.css'
 
 export const App: React.FC = () => {
+  const isLg = useMediaQuery('lg')
+
   const [id, setId] = useState('')
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
   const [parsed, setParsed] = useState('')
-  const [showDocs, setShowDocs] = useState(true)
+  const [showDocs, setShowDocs] = useState(false)
+  const divisorOrientation = useMemo(() => isLg ? 'vertical' : 'horizontal', [isLg])
 
   const updateParsed = useCallback(async () => {
     const _parsed = await marked.parse(text)
@@ -84,10 +89,10 @@ export const App: React.FC = () => {
   }, [text, updateParsed])
 
   return (
-    <div className="relative flex p-10 w-screen h-screen bg-white dark:bg-black">
+    <div className="relative flex p-10 w-screen min-h-screen bg-white dark:bg-black">
       <Toaster richColors position="top-right" expand={true} />
       {showDocs && <DocumentList onSelectedDoc={handleSelectedDoc} onClose={handleCloseDocumentList} />}
-      <div className="flex w-full gap-10">
+      <div className="flex flex-col lg:flex-row w-full gap-10">
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex gap-4 justify-between">
           <button
@@ -126,10 +131,10 @@ export const App: React.FC = () => {
             id="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="border-2 border-indigo-500 rounded-lg flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4"
+            className="border-2 border-indigo-500 rounded-lg flex-1 text-black dark:text-white overflow-x-hidden overflow-y-auto p-4 min-h-96 resize-none"
           />
         </div>
-        <Divisor orientation="vertical" />
+        <Divisor orientation={divisorOrientation} />
         <div className="flex flex-col gap-4 flex-1">
           <h1 className="text-2xl font-bold text-black dark:text-white">Pré-visualização</h1>
           <div className="border-y-2 border-indigo-500 h-full overflow-x-hidden overflow-y-auto">
