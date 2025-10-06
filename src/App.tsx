@@ -156,6 +156,10 @@ export const App = () => {
     handleShowDocs()
   }
 
+  const handleCloseDocs = () => {
+    setShowDocs(false)
+  }
+
   useEffect(() => {
     updateParsed()
   }, [text, updateParsed])
@@ -165,8 +169,36 @@ export const App = () => {
   }, [])
 
   return (
-    <div className="flex p-10 w-screen h-screen bg-white dark:bg-black">
+    <div className="relative flex p-10 w-screen h-screen bg-white dark:bg-black">
       <Toaster richColors position="top-right" expand={true} />
+      {showDocs && (
+        <div
+          className="fixed left-0 top-0 w-screen h-screen bg-black/50 z-10 backdrop-blur grid place-items-center"
+          onClick={handleCloseDocs}
+        >
+          <div className="dark:bg-zinc-950 dark:border-zinc-800 border py-4 px-8 rounded-lg max-w-lg w-[90%]">
+            <header className="flex justify-between">
+              <h3 className="dark:text-white text-lg font-bold">Documentos</h3>
+              <div>
+                <button
+                  className="bg-rose-500 hover:bg-rose-700 dark:text-white p-1 cursor-pointer rounded-lg transition-all"
+                  onClick={handleCloseDocs}>
+                  Close
+                </button>
+              </div>
+            </header>
+            <div className="mt-4">
+              <ul className="flex flex-col gap-2">
+              {docs.map((doc) => (
+                  <li key={doc.id} role="button" className="bg-zinc-900 hover:bg-violet-500 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={() => handleLoadDoc({ id: doc.id, title: doc.title, text: doc.text })}>
+                    {doc.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex w-full gap-10">
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex gap-4 justify-between">
@@ -182,15 +214,6 @@ export const App = () => {
               </button>
             </div>
           </div>
-          {showDocs && (
-            <div className="flex flex-col gap-4">
-              {docs.map((doc) => (
-                <button className="bg-zinc-950 hover:bg-violet-500 text-white px-4 py-2 rounded cursor-pointer transition-all" onClick={() => handleLoadDoc({ id: doc.id, title: doc.title, text: doc.text })}>
-                  {doc.title}
-                </button>
-              ))}
-            </div>
-          )}
           <label htmlFor="title" className="text-black dark:text-white">Título</label>
           <input
             id="title"
