@@ -11,7 +11,7 @@ import { useMediaQuery } from './hooks/use-media-query'
 
 import { ShadowMarkdown } from './components/ShadowMarkdown'
 import { Divisor } from './components/Divisor'
-import { DocumentList } from './components/Document/List'
+import { DocumentList, NoDocumentSelectedFallback } from './components/Document'
 
 import './index.css'
 
@@ -34,8 +34,8 @@ export const App: React.FC = () => {
 
   const handleNew = () => {
     setId(uuidv4())
-    setTitle('')
-    setText('')
+    setTitle('Novo documento')
+    setText('# Novo documento')
   }
 
   const handleSave = () => {
@@ -138,6 +138,7 @@ export const App: React.FC = () => {
         <div className="flex flex-col gap-4 flex-1">
           <h1 className="text-2xl font-bold text-black dark:text-white">Pré-visualização</h1>
           <div className="border-y-2 border-indigo-500 h-full overflow-x-hidden overflow-y-auto">
+            {!id && <NoDocumentSelectedFallback />}
             <ShadowMarkdown html={parsed} />
           </div>
         </div>

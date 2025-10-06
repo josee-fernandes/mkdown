@@ -18,6 +18,10 @@ export const useMediaQuery = (breakpoint: keyof typeof TAILWIND_BREAKPOINTS) => 
   }, [breakpoint])
 
   useEffect(() => {
+    handleResize()
+  }, [handleResize])
+
+  useEffect(() => {
     window.addEventListener('resize', handleResize)
 
     return () => {
